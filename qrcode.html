@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>QR Code Generator & Scanner</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+
+<h2>Generate QR Code</h2>
+<input type="text" id="qrText" placeholder="Enter Batch ID or URL" />
+<button onclick="generateQRCode()">Generate QR Code</button>
+<div id="qrcode"></div>
+
+<hr/>
+
+<h2>Scan QR Code</h2>
+<input type="file" id="qrFile" accept="image/*" />
+<p id="scanResult">No QR code scanned yet.</p>
+
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+<script>
+    // Generate QR Code
+    function generateQRCode() {
+        const qrText = document.getElementById('qrText').value.trim();
+        if (!qrText) {
+            alert("Please enter text to generate QR code");
+            return;
+        }
+        const qrContainer = document.getElementById('qrcode');
+        qrContainer.innerHTML = "";
+        new QRCode(qrContainer, {
+            text: qrText,
+            width: 200,
+            height: 200
+        });
+    }
+
+    // Scan QR Code from uploaded image
+    document.getElementById('qrFile').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function() {
+            const img = new Image();
+            img.onload = function() {
+                // Create canvas to draw image
+                const canvas = document.createElement('canvas');
+                const context = canvas.getContext('2d');
+                canvas.width = img.width;
+                canvas.height = img.height;
+                context.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
+                const code = jsQR(imageData.data, imageData.width, imageData.height);
+
+                if (code) {
+                    document.getElementById('scanResult').innerText = "Scanned QR Code Text: " + code.data;
+                } else {
+                    document.getElementById('scanResult').innerText = "No QR code found in image.";
+                }
+            };
+            img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+    });
+</script>
+
+</body>
+</html>
